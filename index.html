@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient Health Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-7MW3WbQf6Y8nQq0xZ8S3t0p2xgH3Zx5X3o9Y9mIh0YtQ7rQ0w9v0s3Y8rJm4yS2b6x5m2r1tZ9ZkF8b2KQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root{
+      --bg:#f6faf9;              
+      --card:#ffffff;              
+      --ink:#16333a;               
+      --muted:#5b7a80;             
+      --teal:#14b8a6;              
+      --mint:#a7f3d0;              
+      --blue:#60a5fa;              
+      --green:#22c55e;             
+      --warning:#f59e0b;           
+      --danger:#ef4444;            
+      --shadow: 0 10px 20px rgba(22, 51, 58, .06), 0 2px 6px rgba(22, 51, 58, .08);
+      --radius: 16px;
+    }
+
+    
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.45;
+    }
+
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; height:auto}
+
+    
+    .skip-link{position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden}
+    .skip-link:focus{left:1rem; top:1rem; width:auto; height:auto; background:#fff; padding:.6rem 1rem; border-radius:.5rem; box-shadow:var(--shadow)}
+
+    
+    .shell{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-areas:
+        "aside header"
+        "aside main";
+      grid-template-rows: 72px 1fr;
+      min-height:100vh;
+      gap: 0;
+    }
+
+    aside[role="complementary"]{
+      grid-area: aside;
+      background:#e9fbf7;
+      border-right: 1px solid #d5f3ec;
+      padding: 24px 16px;
+      display:flex; flex-direction:column; gap:24px;
+    }
+
+    header[role="banner"]{
+      grid-area: header;
+      background: transparent;
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 0 20px;
+    }
+
+    main{
+      grid-area: main;
+      padding: 20px;
+      display:grid; gap:20px;
+      grid-template-columns: 1fr;
+    }
+
+    /* Sidebar */
+    .brand{display:flex; align-items:center; gap:.75rem; font-weight:700; letter-spacing:.2px}
+    .brand .logo{display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg, var(--teal), var(--blue)); color:white; box-shadow:var(--shadow)}
+
+    nav[aria-label="Primary"] ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+    nav[aria-label="Primary"] a{
+      display:flex; align-items:center; gap:.75rem; padding:.75rem .9rem; border-radius:12px; font-weight:500; color:#0f3a3f;
+    }
+    nav[aria-label="Primary"] a i{width:20px; text-align:center}
+    nav[aria-label="Primary"] a[aria-current="page"],
+    nav[aria-label="Primary"] a:hover{background:#ffffff; box-shadow:var(--shadow)}
+
+    /* Header */
+    .search{display:flex; align-items:center; gap:.5rem; background:#fff; border-radius:999px; padding:.45rem .8rem; box-shadow:var(--shadow); min-width:200px; max-width:420px; flex:1}
+    .search input{border:none; outline:0; width:100%; font:inherit; color:var(--ink)}
+    .header-right{display:flex; align-items:center; gap:14px}
+
+    .bell{position:relative; display:grid; place-items:center; width:42px; height:42px; border-radius:999px; background: #ffffff; box-shadow:var(--shadow)}
+    .bell .badge{position:absolute; top:2px; right:4px; background:var(--danger); color:#fff; border-radius:999px; font-size:.7rem; padding:0 .35rem; line-height:16px; min-width:16px; text-align:center}
+
+    .profile{display:flex; align-items:center; gap:.75rem; background:#fff; border-radius:999px; padding:.35rem .6rem .35rem .35rem; box-shadow:var(--shadow)}
+    .avatar{width:36px; height:36px; border-radius:50%; object-fit:cover}
+    .who{display:flex; flex-direction:column; line-height:1.1}
+    .who .name{font-weight:600}
+    .who .role{font-size:.82rem; color:var(--muted)}
+
+    /* Sections */
+    .grid{
+      display:grid; gap:20px;
+    }
+
+    /* Health metrics */
+    .cards{grid-template-columns: repeat(4, minmax(220px, 1fr))}
+
+    .card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; display:flex; align-items:center; gap:14px}
+    .card .icon{width:48px; height:48px; border-radius:14px; display:grid; place-items:center; color:#fff; flex:0 0 48px}
+    .card .value{font-size:1.45rem; font-weight:700}
+    .card .meta{color:var(--muted); font-size:.88rem}
+
+    .icon.hr{background: linear-gradient(135deg, var(--danger), #ff7a7a)}
+    .icon.bp{background: linear-gradient(135deg, var(--blue), #8ec5ff)}
+    .icon.oxy{background: linear-gradient(135deg, var(--green), #7ee2a8)}
+    .icon.bmi{background: linear-gradient(135deg, var(--teal), #7be9dd)}
+
+    /* Appointments */
+    .panel{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px}
+    .panel h2{margin:0 0 12px; font-size:1.05rem}
+    .panel .sub{color:var(--muted); font-size:.9rem; margin-bottom:10px}
+
+    table{width:100%; border-collapse:separate; border-spacing:0; font-size:.95rem}
+    thead th{ text-align:left; font-weight:600; color:var(--muted); padding:10px 12px}
+    tbody td{ padding:12px}
+    tbody tr{ background:#fff}
+    tbody tr:nth-child(even){ background:#f8fbfa}
+    tbody tr td:first-child{ border-top-left-radius:10px; border-bottom-left-radius:10px}
+    tbody tr td:last-child{ border-top-right-radius:10px; border-bottom-right-radius:10px}
+    .status{display:inline-flex; align-items:center; gap:.4rem; padding:.25rem .5rem; border-radius:999px; font-size:.8rem; font-weight:600}
+    .status.upcoming{ background:rgba(20,184,166,.12); color:var(--teal)}
+    .status.completed{ background:rgba(34,197,94,.12); color:var(--green)}
+    .status.cancelled{ background:rgba(239,68,68,.12); color:var(--danger)}
+
+    /* Prescriptions */
+    .rx-list{display:grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap:14px}
+    .rx{background:#ffffff; border:1px dashed #dbe8e6; padding:14px; border-radius:14px}
+    .rx h3{margin:.2rem 0 .4rem; font-size:1rem}
+    .rx .row{display:flex; flex-wrap:wrap; gap:8px; font-size:.9rem}
+    .chip{display:inline-flex; align-items:center; gap:.35rem; background:#f2fbf9; border:1px solid #d7efe9; padding:.25rem .5rem; border-radius:999px; color:#0c4b4f}
+
+    /* Profile */
+    .profile-card{display:grid; grid-template-columns: 120px 1fr; gap:16px; align-items:center}
+    .profile-card .avatar-lg{width:96px; height:96px; border-radius:50%; object-fit:cover; border:4px solid #e6faf6}
+    .kv{display:grid; grid-template-columns: 160px 1fr; gap:8px 12px; font-size:.95rem}
+    .kv dt{color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width: 1080px){
+      .cards{grid-template-columns: repeat(2, minmax(220px, 1fr))}
+      .rx-list{grid-template-columns: 1fr}
+    }
+
+    @media (max-width: 860px){
+      .shell{grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; grid-template-areas: "header" "aside" "main"}
+      aside[role="complementary"]{flex-direction:row; align-items:center; gap:16px; padding:12px 12px 16px; overflow:auto}
+      nav[aria-label="Primary"] ul{flex-direction:row; gap:8px}
+      nav[aria-label="Primary"] a{padding:.6rem .8rem}
+      .search{display:none}
+    }
+
+    @media (max-width: 560px){
+      .cards{grid-template-columns: 1fr}
+      .profile-card{grid-template-columns: 1fr; text-align:center}
+      .kv{grid-template-columns: 1fr}
+      header[role="banner"]{padding: 8px 12px}
+      main{padding:12px}
+    }
+
+    /* Focus visible for accessibility */
+    :where(a, button, [role="button"]) {
+      outline: none;
+    }
+    :where(a, button, [role="button"]):focus-visible {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blue);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside role="complementary" aria-label="Sidebar">
+      <div class="brand" aria-label="Clinic Brand">
+        <div class="logo" aria-hidden="true"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>CarePulse</div>
+      </div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#overview" aria-current="page"><i class="fa-solid fa-grid-2"></i> Overview</a></li>
+          <li><a href="#appointments"><i class="fa-solid fa-calendar-check"></i> Appointments</a></li>
+          <li><a href="#prescriptions"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescriptions</a></li>
+          <li><a href="#reports"><i class="fa-solid fa-file-medical"></i> Reports</a></li>
+          <li><a href="#settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Header -->
+    <header role="banner">
+      <form class="search" role="search" aria-label="Search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <label for="q" class="visually-hidden">Search</label>
+        <input id="q" type="search" placeholder="Search..." aria-label="Search dashboard" />
+      </form>
+      <div class="header-right">
+        <div class="bell" role="button" aria-label="Notifications" tabindex="0">
+          <i class="fa-regular fa-bell" aria-hidden="true"></i>
+          <span class="badge" aria-label="3 unread notifications">3</span>
+        </div>
+        <div class="profile" aria-label="Patient profile menu">
+          <img class="avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=256&auto=format&fit=crop" alt="Patient profile avatar" />
+          <div class="who">
+            <span class="name">Aarav Sharma</span>
+            <span class="role">Patient</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main id="content" tabindex="-1">
+      <!-- Health Summary Cards -->
+      <section id="overview" aria-labelledby="health-heading" class="grid cards">
+        <h1 id="health-heading" class="visually-hidden">Health Metrics</h1>
+
+        <article class="card" aria-label="Heart Rate">
+          <div class="icon hr" aria-hidden="true"><i class="fa-solid fa-heartbeat"></i></div>
+          <div>
+            <div class="value" aria-live="polite">76 bpm</div>
+            <div class="meta">Resting • Normal</div>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Blood Pressure">
+          <div class="icon bp" aria-hidden="true"><i class="fa-solid fa-stethoscope"></i></div>
+          <div>
+            <div class="value">118/76 mmHg</div>
+            <div class="meta">Systolic/Diastolic</div>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Oxygen Saturation">
+          <div class="icon oxy" aria-hidden="true"><i class="fa-solid fa-lungs"></i></div>
+          <div>
+            <div class="value">98%</div>
+            <div class="meta">SpO₂ • Stable</div>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Body Mass Index">
+          <div class="icon bmi" aria-hidden="true"><i class="fa-solid fa-weight-scale"></i></div>
+          <div>
+            <div class="value">22.4</div>
+            <div class="meta">BMI • Healthy</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Appointments -->
+      <section id="appointments" class="panel" aria-labelledby="appt-heading">
+        <h2 id="appt-heading">Appointments</h2>
+        <p class="sub">Upcoming and past visits</p>
+        <div class="table-wrap" role="region" aria-label="Appointments Table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Doctor</th>
+                <th scope="col">Department</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>06 Sep 2025</td>
+                <td>10:00</td>
+                <td>Dr. Meera Kapoor</td>
+                <td>Cardiology</td>
+                <td><span class="status upcoming"><i class="fa-solid fa-clock" aria-hidden="true"></i> Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>28 Aug 2025</td>
+                <td>16:30</td>
+                <td>Dr. Arjun Rao</td>
+                <td>General Medicine</td>
+                <td><span class="status completed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completed</span></td>
+              </tr>
+              <tr>
+                <td>12 Aug 2025</td>
+                <td>11:15</td>
+                <td>Dr. Riya Menon</td>
+                <td>Pulmonology</td>
+                <td><span class="status completed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Prescriptions -->
+      <section id="prescriptions" class="panel" aria-labelledby="rx-heading">
+        <h2 id="rx-heading">Prescriptions</h2>
+        <p class="sub">Active medications & directions</p>
+        <div class="rx-list">
+          <article class="rx" aria-label="Atorvastatin prescription">
+            <h3><i class="fa-solid fa-pills" aria-hidden="true"></i> Atorvastatin</h3>
+            <div class="row">
+              <span class="chip"><i class="fa-regular fa-clock"></i> 10 mg • nightly</span>
+              <span class="chip"><i class="fa-solid fa-user-doctor"></i> Dr. Arjun Rao</span>
+              <span class="chip"><i class="fa-regular fa-calendar"></i> 60 days</span>
+            </div>
+          </article>
+          <article class="rx" aria-label="Amoxicillin prescription">
+            <h3><i class="fa-solid fa-capsules" aria-hidden="true"></i> Amoxicillin</h3>
+            <div class="row">
+              <span class="chip"><i class="fa-regular fa-clock"></i> 500 mg • TID</span>
+              <span class="chip"><i class="fa-solid fa-user-doctor"></i> Dr. Meera Kapoor</span>
+              <span class="chip"><i class="fa-regular fa-calendar"></i> 7 days</span>
+            </div>
+          </article>
+          <article class="rx" aria-label="Salbutamol prescription">
+            <h3><i class="fa-solid fa-syringe" aria-hidden="true"></i> Salbutamol Inhaler</h3>
+            <div class="row">
+              <span class="chip"><i class="fa-regular fa-clock"></i> 2 puffs • PRN</span>
+              <span class="chip"><i class="fa-solid fa-user-doctor"></i> Dr. Riya Menon</span>
+              <span class="chip"><i class="fa-regular fa-calendar"></i> As needed</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Patient Profile -->
+      <section class="panel" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Patient Profile</h2>
+        <div class="profile-card">
+          <img class="avatar-lg" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=256&auto=format&fit=crop" alt="Portrait of patient Aarav Sharma" />
+          <dl class="kv">
+            <dt>Name</dt><dd>Akshay Kumar</dd>
+            <dt>Age</dt><dd>21</dd>
+            <dt>Gender</dt><dd>Male</dd>
+            <dt>Email</dt><dd><a href="mailto:akshaykumar906893@gmail.com">akshaykumar906893@gmail.com</a></dd>
+            <dt>Phone</dt><dd><a href="tel:+916396840861">+91 6396840861</a></dd>
+            <dt>Doctor Assigned</dt><dd>Dr. Akshay Kumar</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Reports Placeholder -->
+      <section id="reports" class="panel" aria-labelledby="reports-heading">
+        <h2 id="reports-heading">Reports</h2>
+        <p class="sub">Lab and imaging summaries will appear here.</p>
+      </section>
+
+      <!-- Settings Placeholder -->
+      <section id="settings" class="panel" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Settings</h2>
+        <p class="sub">Notification and privacy preferences.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Visually hidden utility -->
+  <style>
+    .visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+  </style>
+</body>
+</html>
